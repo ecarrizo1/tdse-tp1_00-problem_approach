@@ -1,0 +1,195 @@
+Paso TP1-00-01:
+
+Padrón: 105187
+Apellido: Carrizo
+Nombres: Ezequiel Ignacio 
+Grupo: 3
+Curso: 3
+
+
+
+Paso TP1-00-02:
+Requerimiento del Proyecto
+El proyecto consiste en desarrollar un Producto Mínimo Viable (MVP), 
+un prototipo funcional que permita verificar la funcionalidad del 
+dispositivo esperado según las necesidades de Apart Car en la gestión 
+de playas de estacionamiento.
+
+
+Objetivos Principales
+Diseñar e implementar un sistema integrado para la gestión de accesos 
+vehiculares.
+Automatizar el cobro en puntos de pago dentro del estacionamiento.
+Monitorear en tiempo real la ocupación de los espacios disponibles.
+Garantizar una solución eficiente, confiable y escalable que se 
+adapte tanto a Apart Car como al mercado nacional.
+
+
+Alcance del MVP
+Prototipo basado en sensores y actuadores binarios (pulsadores, dip switches 
+y LEDs).
+Arquitectura modular dividida en tres capas:
+
+Sensado (escrutar): captura cambios de estado en los dispositivos de entrada.
+
+Procesamiento (procesar): aplica transformaciones y genera señales para actuar.
+
+Actuación (actuar): controla los LEDs o salidas que indican el estado del 
+sistema.
+
+Modelado del comportamiento de cada módulo mediante diagramas de estado.
+Simulación y depuración en Itemis Create, con control de versiones en 
+GitHub para cada modelo (Sensado, Procesamiento, Actuación).
+
+
+
+Paso TP1-00-03:
+
+Los modelos que se van a utilizar son:
+
+Sensor (escrutar): captura cambios de estado en los dispositivos de entrada.
+
+System (procesar): aplica lógica, operaciones y transformaciones sobre 
+lo escrutado.
+
+Actuator (actuar): controla las salidas que cambian o indican el estado 
+del sistema,
+a partir de lo comandado por el módulo de procesamiento.
+
+
+
+Paso TP1-00-04:
+
+Estados:
+----------
+ST_BTN_00_UP: Estado normal del botón, sin ser presionado.
+
+ST_BTN_00_FALLING: Estado de transición del botón "bajando". Se detectó un 
+nivel bajo pero no se puede confirmar que efectivamente se haya presionado.
+
+ST_BTN_00_RISING: Estado de transición del botón "subiendo". Se detectó un 
+nivel alto pero no se puede confirmar que efectivamente se haya soltado. 
+
+ST_BTN_00_DOWN: Estado bajo del botón, siendo presionado.
+
+
+Eventos:
+----------
+EV_BTN_00_UP: Se detecta que el botón no está presionado. 
+(Nivel lógico alto en el ejemplo)
+
+EV_BTN_00_DOWN: Se detecta que el botón está presionado. 
+(Nivel lógico bajo en el ejemplo)
+
+
+Acciones:
+----------
+tick = DEL_BTN_00_SET --> Se almacena en la variable "tick" el tiempo de guarda
+ para minimizar el efecto del rebote físico del botón (50 ms en el ejemplo)
+
+tick--  --> Se decrementa el contador. Utilizado para esperar una determinada 
+cantidad de tiempo de manera NO bloqueante.
+
+
+
+
+Paso TP1-00-06:
+
+Estados:
+----------
+ST_SYS_BAR-DOWN_CAR-OFF: Estado inicial del sistema. La barrera está baja y no
+hay vehículos sobre el sensor inductivo.
+
+ST_SYS_BAR-DOWN_CAR-ON: La barrera está baja y hay algún vehículo sobre 
+el sensor inductivo.
+
+ST_SYS_BAR-RISING_CAR-ON: La barrera está subiendo y hay algún vehículo sobre 
+el sensor inductivo. Se asume que el vehículo no intentará ingresar en este 
+momento. En este estado solo se espera a que suba la barrera.
+
+ST_SYS_BAR-UP_CAR-GO_LOOP-ON: La barrera está arriba y hay algún vehículo sobre 
+el sensor inductivo. El vehículo está ingresando pero aún es detectado por el
+loop.
+
+ST_SYS_BAR-UP_CAR-GO_LOOP-OFF: La barrera está arriba y no hay ningún vehículo 
+sobre el sensor inductivo. Se asume que el vehículo ingresó.
+
+ST_SYS_BAR-FALLING_CAR-IN: La barrera está bajando. Se asume que el vehículo
+ingresó. En este estado solo se espera a que baje la barrera.
+
+
+
+Eventos:
+----------
+EV_SYS_LOOP_FALSE: El sensor inductivo no detecta un vehículo.
+EV_SYS_LOOP_TRUE: El sensor inductivo detecta un vehículo.
+EV_SYS_BTN_FALSE: El botón manual no está siendo presionado.
+EV_SYS_BTN_TRUE: El botón manual está siendo presionado.
+EV_SYS_IR_FALSE: El sensor infrarrojo no detecta un objeto.
+EV_SYS_IR_TRUE: El sensor infrarrojo detecta un objeto.
+
+
+Acciones:
+----------
+tick = DEL_BAR_00_SET   -->  Se almacena en la variable "tick" el tiempo 
+aproximado que le toma al actuador mover la barrera hasta su próxima posición.
+
+tick--  --> Se decrementa el contador. Utilizado para esperar una determinada 
+cantidad de tiempo de manera NO bloqueante.
+
+EV_ACT_BAR_UP: Esta acción es un evento del módulo actuador. Indica que 
+se debe subir la barrera.
+
+EV_ACT_BAR_STOP: Esta acción es un evento del módulo actuador. Indica que 
+no se debe mover la barrera.
+
+EV_ACT_BAR_DOWN: Esta acción es un evento del módulo actuador. Indica que 
+se debe bajar la barrera.
+
+
+
+Paso TP1-00-08:
+
+Estados:
+----------
+ST_ACT_BAR-DOWN: La barrera está baja. Esto se indica con el LED apagado.
+
+ST_ACT_BAR-RISING: La barrera está subiendo. Esto se indica con una 
+intermitencia rápida del LED.
+
+ST_ACT_BAR-UP: La barrera está alta. Esto se indica con el LED encendido.
+
+ST_ACT_BAR-FALLING: La barrera está bajando. Esto se indica con una 
+intermitencia lenta del LED.
+
+
+
+Eventos:
+----------
+EV_ACT_BAR_UP: Este evento es una acción del módulo sistema. Indica al 
+actuador que debe subir la barrera.
+
+EV_ACT_BAR_STOP: Este evento es una acción del módulo sistema. Indica al 
+actuador que debe dejar de mover la barrera.
+
+EV_ACT_BAR_DOWN: Este evento es una acción del módulo sistema. Indica al 
+actuador que debe bajar la barrera.
+
+
+
+Acciones:
+----------
+op_barrier_up(): Acción de subir la barrera. Inicia una intermitencia
+rápida del LED.
+
+op_barrier_stop(): Se detiene la barrera. También se detiene la intermitencia
+del LED.
+
+op_barrier_down(): Acción de bajar la barrera. Inicia una intermitencia
+lenta del LED.
+
+
+
+
+
+
